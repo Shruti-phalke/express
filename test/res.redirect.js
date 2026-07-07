@@ -211,4 +211,44 @@ describe('res', function(){
         .end(done)
     })
   })
+
+  describe('.redirect(url) with deprecated usage', function(){
+    it('should handle empty string url', function(done){
+      var app = express();
+
+      app.use(function(req, res){
+        res.redirect('');
+      });
+
+      request(app)
+      .get('/')
+      .set('Accept', 'text/plain, */*')
+      .expect(302, done)
+    })
+
+    it('should handle non-string url argument', function(done){
+      var app = express();
+
+      app.use(function(req, res){
+        res.redirect(123);
+      });
+
+      request(app)
+      .get('/')
+      .expect('Location', '123')
+      .expect(302, done)
+    })
+
+    it('should error when status is not a number', function(done){
+      var app = express();
+
+      app.use(function(req, res){
+        res.redirect('301', 'http://google.com');
+      });
+
+      request(app)
+      .get('/')
+      .expect(500, done)
+    })
+  })
 })

@@ -123,6 +123,36 @@ describe('req.is()', function () {
     })
   })
 
+  describe('when given an array of types', function(){
+    it('should return the matching type', function (done) {
+      var app = express()
+
+      app.use(function (req, res) {
+        res.json(req.is(['application/json']))
+      })
+
+      request(app)
+      .post('/')
+      .type('application/json')
+      .send('{}')
+      .expect(200, '"application/json"', done)
+    })
+
+    it('should return false when none match', function (done) {
+      var app = express()
+
+      app.use(function (req, res) {
+        res.json(req.is(['text/html', 'image/jpeg']))
+      })
+
+      request(app)
+      .post('/')
+      .type('application/json')
+      .send('{}')
+      .expect(200, 'false', done)
+    })
+  })
+
   describe('when given type/*', function(){
     it('should return the full type when matching', function (done) {
       var app = express()
