@@ -106,6 +106,23 @@ describe('app', function(){
       })
     })
 
+    describe('when building the view throws', function(){
+      it('should invoke the callback rather than throwing', function(done){
+        var app = createApp();
+
+        app.set('views', path.join(__dirname, 'fixtures'))
+
+        // no default engine + no extension makes the View constructor throw
+        assert.doesNotThrow(function () {
+          app.render('foo', function (err) {
+            assert.ok(err)
+            assert.equal(err.message, 'No default engine was specified and no extension was provided.')
+            done()
+          })
+        })
+      })
+    })
+
     describe('when an extension is given', function(){
       it('should render the template', function(done){
         var app = createApp();
